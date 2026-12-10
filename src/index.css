@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@layer base {
+  :root {
+    --font-display: 'Poppins', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #0b100f;
+    color: #f3efe7;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #0b100f;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+/* Subtle ambient side glow & obsidian surface textures matching USB Guard */
+.usb-page-bg {
+  background:
+    radial-gradient(ellipse 32% 72% at 0% 42%, rgba(168, 108, 52, 0.24) 0%, rgba(110, 68, 32, 0.08) 45%, transparent 78%),
+    radial-gradient(ellipse 32% 72% at 100% 42%, rgba(168, 108, 52, 0.24) 0%, rgba(110, 68, 32, 0.08) 45%, transparent 78%),
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(36, 48, 44, 0.45) 0%, transparent 70%),
+    linear-gradient(180deg, #0b100f 0%, #0d1312 55%, #090d0c 100%);
+}
+
+.usb-nav-shell {
+  background: linear-gradient(180deg, rgba(24, 31, 28, 0.94) 0%, rgba(18, 24, 22, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+.usb-hero-shell {
+  background:
+    radial-gradient(circle at 24% 38%, rgba(44, 54, 46, 0.32) 0%, transparent 58%),
+    radial-gradient(circle at 75% 50%, rgba(28, 42, 42, 0.28) 0%, transparent 62%),
+    linear-gradient(160deg, #1b221e 0%, #171e1b 52%, #131a18 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.usb-feature-pill {
+  background: linear-gradient(180deg, rgba(20, 31, 31, 0.92) 0%, rgba(15, 25, 26, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.usb-artwork-frame {
+  background: radial-gradient(circle at 52% 48%, #102024 0%, #0b1518 65%, #081012 100%);
+  border: 1px solid rgba(110, 146, 150, 0.18);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@keyframes radarSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radarSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.animate-radar-slow {
+  animation: radarSpinSlow 28s linear infinite;
+}
+
+.animate-radar-reverse {
+  animation: radarSpinReverse 20s linear infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulseSoft 3.2s ease-in-out infinite;
+}
