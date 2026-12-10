@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { HeroArtwork } from './HeroArtwork'
 
 const FEATURE_PILLS = [
@@ -15,18 +16,21 @@ const FEATURE_PILLS = [
   },
 ]
 
-export function HeroSection({ onOpenWorkspace, onHowItWorks }) {
+export const HeroSection = memo(function HeroSection({
+  onOpenWorkspace,
+  onHowItWorks,
+}) {
   return (
     <section
       id="home"
-      className="usb-hero-shell relative z-10 rounded-[22px] p-5 sm:p-6 lg:p-7"
+      className="usb-hero-shell relative z-10 rounded-[22px] p-5 sm:p-6"
     >
-      <div className="grid items-stretch gap-7 lg:grid-cols-[1.06fr_0.94fr] lg:gap-8">
+      <div className="grid items-stretch gap-7 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
         {/* Left Column */}
-        <div className="flex flex-col justify-between pt-3 pb-1 sm:px-2 lg:pt-8 lg:pr-2 lg:pb-3 lg:pl-6">
+        <div className="flex flex-col justify-between pt-2 pb-1 sm:px-2 lg:pt-7 lg:pr-2 lg:pb-2 lg:pl-5">
           <div>
             {/* Eyebrow badge */}
-            <div className="hero-stagger inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#222926]/90 px-3.5 py-1.5 shadow-sm">
+            <div className="hero-stagger inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#222926] px-3.5 py-1.5 shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#e6b87f]" />
               <span className="text-[10.5px] font-semibold tracking-[0.14em] text-[#cfd5d1] uppercase">
                 Windows USB Security Utility
@@ -34,7 +38,7 @@ export function HeroSection({ onOpenWorkspace, onHowItWorks }) {
             </div>
 
             {/* Main Headline */}
-            <h1 className="hero-stagger font-display mt-5 text-[2.05rem] leading-[1.09] font-extrabold tracking-[-0.025em] text-[#f5f2eb] sm:text-[2.55rem] lg:text-[2.7rem] xl:text-[3.05rem]">
+            <h1 className="hero-stagger font-display mt-5 text-[1.95rem] leading-[1.09] font-extrabold tracking-[-0.025em] text-[#f5f2eb] sm:text-[2.35rem] lg:text-[2.45rem] xl:text-[2.68rem]">
               Scan Every USB Drive. Lock
               <br className="hidden sm:inline" /> Private Files Safely.
             </h1>
@@ -103,4 +107,4 @@ export function HeroSection({ onOpenWorkspace, onHowItWorks }) {
       </div>
     </section>
   )
-}
+})

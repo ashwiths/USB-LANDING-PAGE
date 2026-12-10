@@ -1,53 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { animate, stagger } from 'animejs'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
+import { AboutSection } from './components/AboutSection'
 import { ActionModal } from './components/ActionModal'
 import { BackgroundDecor } from './components/BackgroundDecor'
+import { DownloadSection } from './components/DownloadSection'
+import { FeaturesSection } from './components/FeaturesSection'
+import { Footer } from './components/Footer'
 import { HeroSection } from './components/HeroSection'
+import { HowToUseSection } from './components/HowToUseSection'
 import { Navbar } from './components/Navbar'
 import { ScrollDownPill } from './components/ScrollDownPill'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const MODALS = {
-  'how-it-works': {
-    badge: 'Workflow',
-    title: 'How USB Guard Protects Every Drive',
-    description:
-      'Every removable pendrive passes through an automated local security handshake before sensitive vaults become accessible.',
-    items: [
-      {
-        title: 'Plug-In Permission Prompt',
-        detail: 'Detects newly attached USB mass storage and requests scan approval.',
-      },
-      {
-        title: 'Windows Defender Deep Check',
-        detail: 'Runs MpCmdRun locally and alerts immediately if malware is found.',
-      },
-      {
-        title: 'PIN-Protected VeraCrypt Unlock',
-        detail: 'Mounts your AES-256 encrypted container 100% offline with zero cloud.',
-      },
-    ],
-  },
-  workspace: {
-    badge: 'USB Workspace',
-    title: 'USB Drives & VeraCrypt Vault Manager',
-    description:
-      'First landing view is active. The interactive USB Workspace & Vault Manager section sits right below once we build page two.',
-    items: [
-      {
-        title: 'Live Drive Monitor',
-        detail: 'Inspect mounted pendrives, drive letters, and scan history.',
-      },
-      {
-        title: 'VeraCrypt Container Controls',
-        detail: 'Create, mount, and dismount AES-256 encrypted vaults safely.',
-      },
-    ],
-  },
   veracrypt: {
     badge: 'Engine Status',
     title: 'VeraCrypt Ready',
@@ -64,7 +28,7 @@ const MODALS = {
     badge: 'Windows Defender',
     title: 'Real-Time Virus Scanner',
     description:
-      'Uses native Microsoft Defender signatures to scan every attached USB drive before opening files or unlocking containers.',
+      'Uses native Microsoft Defender (MpCmdRun.exe) signatures to scan every attached USB drive before opening files or unlocking containers.',
   },
 }
 
@@ -76,67 +40,40 @@ function App() {
   const [toastMessage, setToastMessage] = useState(null)
 
   useEffect(() => {
-    const lenis = new Lenis()
-    lenis.on('scroll', ScrollTrigger.update)
+    const staggerTargets = containerRef.current?.querySelectorAll('.hero-stagger')
+    if (!staggerTargets?.length) return
 
-    const updateLenis = (time) => {
-      lenis.raf(time * 1000)
-    }
+    const intro = animate(staggerTargets, {
+      opacity: [0, 1],
+      translateY: [10, 0],
+      delay: stagger(40),
+      duration: 360,
+      ease: 'outQuad',
+    })
 
-    gsap.ticker.add(updateLenis)
-    gsap.ticker.lagSmoothing(0)
-
-    return () => {
-      gsap.ticker.remove(updateLenis)
-      lenis.destroy()
-    }
+    return () => intro.revert()
   }, [])
 
   useEffect(() => {
-    const navTarget = containerRef.current?.querySelector('.nav-reveal')
-    const staggerTargets = containerRef.current?.querySelectorAll('.hero-stagger')
-    const artworkTarget = containerRef.current?.querySelector('.hero-artwork-reveal')
+    const sectionIds = ['home', 'features', 'download', 'how-to-use', 'about']
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting)
+        if (visible?.target?.id) {
+          setActiveNav(
+            visible.target.id === 'download' ? 'workspace' : visible.target.id,
+          )
+        }
+      },
+      { rootMargin: '-35% 0px -45% 0px', threshold: 0.05 },
+    )
 
-    const anims = []
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
 
-    if (navTarget) {
-      anims.push(
-        animate(navTarget, {
-          opacity: [0, 1],
-          translateY: [-8, 0],
-          duration: 420,
-          ease: 'outExpo',
-        }),
-      )
-    }
-
-    if (staggerTargets?.length) {
-      anims.push(
-        animate(staggerTargets, {
-          opacity: [0, 1],
-          translateY: [14, 0],
-          delay: stagger(55, { start: 80 }),
-          duration: 500,
-          ease: 'outExpo',
-        }),
-      )
-    }
-
-    if (artworkTarget) {
-      anims.push(
-        animate(artworkTarget, {
-          opacity: [0, 1],
-          scale: [0.985, 1],
-          duration: 560,
-          delay: 120,
-          ease: 'outExpo',
-        }),
-      )
-    }
-
-    return () => {
-      anims.forEach((a) => a.revert())
-    }
+    return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
@@ -153,68 +90,115 @@ function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const handleNavSelect = (id) => {
-    setActiveNav(id)
-    if (id === 'home') {
+  const scrollToSection = useCallback((targetId) => {
+    if (targetId === 'home') {
+      setActiveNav('home')
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
-    if (id === 'how-to-use') {
-      setActiveModal(MODALS['how-it-works'])
-      return
-    }
-    if (id === 'workspace') {
-      setActiveModal(MODALS.workspace)
-      return
-    }
-    setToastMessage(`"${id.charAt(0).toUpperCase() + id.slice(1)}" section can be added next — currently viewing the first page.`)
-  }
 
-  const handleActionClick = (action) => {
-    if (action === 'scan-drives') {
-      if (isScanning) return
-      setIsScanning(true)
-      setToastMessage('Scanning USB bus for removable drives via Windows Defender...')
-      setTimeout(() => {
-        setIsScanning(false)
-        setToastMessage('Drive check complete — plug in a USB pendrive to start scan.')
-      }, 1600)
-      return
-    }
-    setActiveModal(MODALS[action] ?? null)
-  }
+    const el = document.getElementById(targetId)
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY - 20
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  }, [])
+
+  const handleNavSelect = useCallback(
+    (id) => {
+      if (id === 'workspace') {
+        setActiveNav('workspace')
+        scrollToSection('download')
+        return
+      }
+      setActiveNav(id)
+      scrollToSection(id)
+    },
+    [scrollToSection],
+  )
+
+  const handleActionClick = useCallback(
+    (action) => {
+      if (action === 'scan-drives') {
+        if (isScanning) return
+        setIsScanning(true)
+        setToastMessage(
+          'Scanning USB bus for removable drives via Windows Defender...',
+        )
+        setTimeout(() => {
+          setIsScanning(false)
+          setToastMessage(
+            'Drive check complete — plug in a USB pendrive to start scan.',
+          )
+        }, 1600)
+        return
+      }
+      setActiveModal(MODALS[action] ?? null)
+    },
+    [isScanning],
+  )
+
+  const handleOpenWorkspace = useCallback(
+    () => scrollToSection('download'),
+    [scrollToSection],
+  )
+  const handleHowItWorks = useCallback(
+    () => scrollToSection('how-to-use'),
+    [scrollToSection],
+  )
+  const handleScrollDown = useCallback(
+    () => scrollToSection('features'),
+    [scrollToSection],
+  )
+  const handleBackToTop = useCallback(
+    () => scrollToSection('home'),
+    [scrollToSection],
+  )
+  const handleDownloadStarted = useCallback(
+    () => setToastMessage('Downloading usb-guard.exe (6.29 MB)...'),
+    [],
+  )
 
   return (
-    <div
-      ref={containerRef}
-      className="usb-page-bg relative flex min-h-screen flex-col justify-center overflow-x-hidden px-3 py-3 sm:px-6 sm:py-4 lg:px-8"
-    >
+    <div ref={containerRef} className="relative min-h-screen overflow-x-hidden bg-[#0b100f]">
       <BackgroundDecor />
 
-      {/* Main Viewport-Framed First Page Container */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-col gap-3">
-        <Navbar
-          activeNav={activeNav}
-          onNavSelect={handleNavSelect}
-          onActionClick={handleActionClick}
-          isScanning={isScanning}
-        />
-
-        <main>
-          <HeroSection
-            onOpenWorkspace={() => setActiveModal(MODALS.workspace)}
-            onHowItWorks={() => setActiveModal(MODALS['how-it-works'])}
+      {/* Page 1: First Screen Viewport Frame */}
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1260px] flex-col justify-center px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
+        <div className="flex w-full flex-col gap-2.5">
+          <Navbar
+            activeNav={activeNav}
+            onNavSelect={handleNavSelect}
+            onActionClick={handleActionClick}
+            isScanning={isScanning}
           />
-        </main>
 
-        <ScrollDownPill onClick={() => setActiveModal(MODALS.workspace)} />
+          <main>
+            <HeroSection
+              onOpenWorkspace={handleOpenWorkspace}
+              onHowItWorks={handleHowItWorks}
+            />
+          </main>
+
+          <ScrollDownPill onClick={handleScrollDown} />
+        </div>
       </div>
+
+      {/* Pages 2, Middle (.exe Download), 3 (How to Use), and 4 (AAA isolutions) */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-col gap-8 px-3 pb-6 sm:px-6 lg:px-8">
+        <FeaturesSection onJumpToSection={scrollToSection} />
+        <DownloadSection onDownloadStarted={handleDownloadStarted} />
+        <HowToUseSection />
+        <AboutSection />
+      </div>
+
+      {/* Last Page Footer */}
+      <Footer onNavSelect={handleNavSelect} onBackToTop={handleBackToTop} />
 
       {/* Subtle Toast Notification */}
       {toastMessage && (
         <div
           role="status"
-          className="fixed right-5 bottom-5 z-40 rounded-xl border border-[#eab983]/35 bg-[#151e1c]/95 px-4 py-2.5 text-[12.5px] font-medium text-[#f3efe7] shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-md"
+          className="fixed right-5 bottom-5 z-40 rounded-xl border border-[#eab983]/35 bg-[#151e1c] px-4 py-2.5 text-[12.5px] font-medium text-[#f3efe7] shadow-[0_12px_30px_rgba(0,0,0,0.5)]"
         >
           {toastMessage}
         </div>
